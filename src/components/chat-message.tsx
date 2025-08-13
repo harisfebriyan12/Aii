@@ -72,11 +72,11 @@ export function ChatMessageSkeleton() {
         <div className="flex items-start gap-3">
             <Avatar className="h-8 w-8">
                 <AvatarFallback className='bg-accent text-accent-foreground'>
-                    <Bot className="h-5 w-5" />
+                    <Bot className="h-5 w-5 animate-pulse" />
                 </AvatarFallback>
             </Avatar>
             <div className='max-w-[70%] rounded-lg p-3 text-sm shadow-sm bg-secondary flex items-center space-x-2'>
-                <span className="text-muted-foreground">ICODEX sedang berpikir...</span>
+                <span className="text-muted-foreground">Berpikir...</span>
                 <div className="flex items-center gap-1">
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-muted-foreground [animation-delay:-0.3s]"></span>
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-muted-foreground [animation-delay:-0.15s]"></span>
