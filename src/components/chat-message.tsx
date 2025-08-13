@@ -24,7 +24,7 @@ export function ChatMessage({ message }: ChatMessageProps) {
         setTimeout(() => {
           currentContent = currentContent + (index > 0 ? ' ' : '') + word;
           setDisplayedContent(currentContent);
-        }, 50 * index); 
+        }, 20 * index); 
       });
     }
   }, [message.content, isAssistant]);

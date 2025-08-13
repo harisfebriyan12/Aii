@@ -8,7 +8,8 @@ import type { Message } from '@/lib/types';
 import { ChatMessage, ChatMessageSkeleton } from '@/components/chat-message';
 import { getAiResponse } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
-import { SendHorizonal } from 'lucide-react';
+import { SendHorizonal, Bot } from 'lucide-react';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 
 export default function ChatInterface() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -17,6 +18,13 @@ export default function ChatInterface() {
   const { toast } = useToast();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
+  const examplePrompts = [
+    'Buatkan saya puisi tentang hujan',
+    'Apa saja manfaat dari membaca buku?',
+    'Jelaskan konsep relativitas dengan sederhana',
+    'Beri saya ide resep untuk makan malam',
+  ];
+
   useEffect(() => {
     if (scrollAreaRef.current) {
       scrollAreaRef.current.scrollTo({
@@ -24,11 +32,15 @@ export default function ChatInterface() {
         behavior: 'smooth',
       });
     }
-  }, [messages, isLoading]); // also trigger on isLoading
+  }, [messages, isLoading]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setInput(e.target.value);
   };
+  
+  const handleExamplePromptClick = (prompt: string) => {
+    setInput(prompt);
+  }
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -65,16 +77,42 @@ export default function ChatInterface() {
       setMessages((prev) => prev.slice(0, -1));
     }
   };
+  
+  const WelcomeScreen = () => (
+    <div className="flex flex-col items-center justify-center h-full text-center">
+      <div className="mb-4">
+        <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
+            <Bot className="w-12 h-12 text-primary" />
+        </div>
+      </div>
+      <h2 className="text-2xl font-bold mb-4">Bagaimana saya bisa membantu Anda hari ini?</h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-lg">
+        {examplePrompts.map((prompt, index) => (
+          <Card 
+            key={index} 
+            className="p-4 text-left hover:bg-secondary cursor-pointer"
+            onClick={() => handleExamplePromptClick(prompt)}
+          >
+            <p className="text-sm font-medium">{prompt}</p>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
 
   return (
     <div className="h-full flex flex-col">
-      <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
-        <div className="space-y-4">
-          {messages.map((message) => (
-            <ChatMessage key={message.id} message={message} />
-          ))}
-          {isLoading && <ChatMessageSkeleton />}
-        </div>
+       <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
+        {messages.length === 0 && !isLoading ? (
+          <WelcomeScreen />
+        ) : (
+          <div className="space-y-4">
+            {messages.map((message) => (
+              <ChatMessage key={message.id} message={message} />
+            ))}
+            {isLoading && <ChatMessageSkeleton />}
+          </div>
+        )}
       </ScrollArea>
       <div className="p-4 border-t bg-card">
         <form onSubmit={handleSubmit} className="flex items-center gap-2">
