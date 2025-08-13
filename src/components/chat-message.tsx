@@ -44,7 +44,6 @@ const CodeBlock = ({ node, inline, className, children, ...props }: CodeBlockPro
         setIsRunning(true);
         setRunResult(null);
         try {
-          // Using a function constructor for safer evaluation in a controlled scope
           const result = new Function(`return (()=>{${codeString}})()`)();
           setRunResult({ type: 'output', content: result !== undefined ? String(result) : 'Eksekusi kode berhasil tanpa output.' });
         } catch (error: any) {
@@ -61,7 +60,15 @@ const CodeBlock = ({ node, inline, className, children, ...props }: CodeBlockPro
       }
     };
     
-    return !inline && match ? (
+    if (inline || !match) {
+        return (
+            <code className={cn("bg-muted/50 text-foreground px-1 py-0.5 rounded-sm font-code", className)} {...props}>
+                {children}
+            </code>
+        );
+    }
+
+    return (
       <div className="relative my-2 bg-[#2d2d2d] rounded-md overflow-hidden">
         <div className="flex items-center justify-between px-4 py-1.5 bg-gray-800 text-gray-300 text-xs">
           <span className="font-sans">{match[1]}</span>
@@ -97,10 +104,6 @@ const CodeBlock = ({ node, inline, className, children, ...props }: CodeBlockPro
             </div>
         )}
       </div>
-    ) : (
-      <code className={cn("bg-muted/50 text-foreground px-1 py-0.5 rounded-sm font-code", className)} {...props}>
-        {children}
-      </code>
     );
 };
 
@@ -109,12 +112,10 @@ export function ChatMessage({ message }: { message: Message }) {
   const isUser = message.role === 'user';
   const isAssistant = message.role === 'assistant';
   const [displayedContent, setDisplayedContent] = useState('');
-  const [isTyping, setIsTyping] = useState(false);
 
   useEffect(() => {
     if (isAssistant) {
       setDisplayedContent('');
-      setIsTyping(true);
       let index = 0;
       const intervalId = setInterval(() => {
         if (index < message.content.length) {
@@ -122,14 +123,12 @@ export function ChatMessage({ message }: { message: Message }) {
           index++;
         } else {
           clearInterval(intervalId);
-          setIsTyping(false);
         }
       }, 10); // Adjust typing speed here (milliseconds)
 
       return () => clearInterval(intervalId);
     } else {
       setDisplayedContent(message.content)
-      setIsTyping(false);
     }
   }, [message.content, isAssistant]);
 
@@ -162,7 +161,7 @@ export function ChatMessage({ message }: { message: Message }) {
             code: (props) => <CodeBlock {...props} />,
           }}
         >
-          {`${displayedContent}${isTyping ? '▍' : ''}`}
+          {displayedContent}
         </ReactMarkdown>
       </div>
       {isUser && (
