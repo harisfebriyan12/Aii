@@ -22,31 +22,20 @@ const GenerateAdminMessageOutputSchema = z.object({
 export type GenerateAdminMessageOutput = z.infer<typeof GenerateAdminMessageOutputSchema>;
 
 export async function generateAdminMessage(input: GenerateAdminMessageInput): Promise<GenerateAdminMessageOutput> {
-  return generateAdminMessageFlow(input);
-}
-
-const prompt = ai.definePrompt({
-  name: 'generateAdminMessagePrompt',
-  input: {schema: GenerateAdminMessageInputSchema},
-  output: {schema: GenerateAdminMessageOutputSchema},
-  prompt: `Anda adalah asisten yang membuat pesan admin dalam Bahasa Indonesia.
+  const prompt = `Anda adalah asisten yang membuat pesan admin dalam Bahasa Indonesia.
 
   Berdasarkan topik dan konteks yang diberikan, buat pesan yang jelas dan ringkas untuk pengguna.
 
-  Topik: {{{topic}}}
-  Konteks: {{{context}}}
+  Topik: ${input.topic}
+  Konteks: ${input.context}
   Pesan:
-  `,
-});
+  `;
 
-const generateAdminMessageFlow = ai.defineFlow(
-  {
-    name: 'generateAdminMessageFlow',
-    inputSchema: GenerateAdminMessageInputSchema,
-    outputSchema: GenerateAdminMessageOutputSchema,
-  },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
-  }
-);
+  const { output } = await ai.generate({
+    prompt: prompt,
+    output: {
+        schema: GenerateAdminMessageOutputSchema,
+    }
+  });
+  return output!;
+}

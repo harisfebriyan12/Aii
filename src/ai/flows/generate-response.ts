@@ -17,24 +17,8 @@ const GenerateResponseOutputSchema = z.string().describe('The text response from
 export type GenerateResponseOutput = z.infer<typeof GenerateResponseOutputSchema>;
 
 export async function generateResponse(input: GenerateResponseInput): Promise<GenerateResponseOutput> {
-  return generateResponseFlow(input);
-}
-
-const generateResponsePrompt = ai.definePrompt({
-  name: 'generateResponsePrompt',
-  input: {schema: GenerateResponseInputSchema},
-  output: {schema: GenerateResponseOutputSchema},
-  prompt: `{{prompt}}`,
-});
-
-const generateResponseFlow = ai.defineFlow(
-  {
-    name: 'generateResponseFlow',
-    inputSchema: GenerateResponseInputSchema,
-    outputSchema: GenerateResponseOutputSchema,
-  },
-  async input => {
-    const {text} = await generateResponsePrompt(input);
+    const { text } = await ai.generate({
+        prompt: input,
+    });
     return text!;
-  }
-);
+}
