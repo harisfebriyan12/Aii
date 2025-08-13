@@ -1,16 +1,8 @@
-import { generateAdminMessage } from "@/ai/flows/generate-admin-message";
 import ChatInterface from "@/components/chat-interface";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent } from "@/components/ui/card";
-import { Info } from "lucide-react";
 
-export default async function Home() {
-  const adminMessage = await generateAdminMessage({
-    topic: 'Selamat Datang',
-    context: 'Pesan selamat datang yang ramah untuk pengguna yang baru saja membuka aplikasi obrolan.'
-  });
-
+export default function Home() {
   return (
     <div className="flex flex-col h-screen bg-background">
       <header className="bg-card border-b p-4">
@@ -22,14 +14,7 @@ export default async function Home() {
       <main className="flex-1 overflow-hidden p-4">
         <div className="container mx-auto h-full">
             <Card className="h-full flex flex-col shadow-lg">
-                <Alert className="m-4">
-                  <Info className="h-4 w-4" />
-                  <AlertTitle>Pesan dari administrator</AlertTitle>
-                  <AlertDescription>
-                    {adminMessage.message}
-                  </AlertDescription>
-                </Alert>
-                <CardContent className="flex-1 overflow-hidden p-0 pb-4">
+                <CardContent className="flex-1 overflow-hidden p-0 py-4">
                     <ChatInterface />
                 </CardContent>
             </Card>
