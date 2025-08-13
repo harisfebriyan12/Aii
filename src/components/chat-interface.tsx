@@ -58,8 +58,8 @@ export default function ChatInterface() {
     } else {
       toast({
         variant: 'destructive',
-        title: 'Error',
-        description: result.error || 'An unknown error occurred.',
+        title: 'Kesalahan',
+        description: result.error || 'Terjadi kesalahan yang tidak diketahui.',
       });
       // remove the user message if AI fails
       setMessages((prev) => prev.slice(0, -1));
@@ -80,7 +80,7 @@ export default function ChatInterface() {
         <form onSubmit={handleSubmit} className="flex items-center gap-2">
           <Input
             type="text"
-            placeholder="Type your message..."
+            placeholder="Ketik pesan Anda..."
             value={input}
             onChange={handleInputChange}
             disabled={isLoading}

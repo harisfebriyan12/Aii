@@ -30,13 +30,13 @@ const prompt = ai.definePrompt({
   name: 'generateAdminMessagePrompt',
   input: {schema: GenerateAdminMessageInputSchema},
   output: {schema: GenerateAdminMessageOutputSchema},
-  prompt: `You are an assistant that crafts admin messages.
+  prompt: `Anda adalah asisten yang membuat pesan admin dalam Bahasa Indonesia.
 
-  Based on the topic and context provided, generate a clear and concise message for the users.
+  Berdasarkan topik dan konteks yang diberikan, buat pesan yang jelas dan ringkas untuk pengguna.
 
-  Topic: {{{topic}}}
-  Context: {{{context}}}
-  Message:
+  Topik: {{{topic}}}
+  Konteks: {{{context}}}
+  Pesan:
   `,
 });
 

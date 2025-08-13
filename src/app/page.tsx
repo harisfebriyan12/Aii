@@ -6,15 +6,15 @@ import { Info } from "lucide-react";
 
 export default async function Home() {
   const adminMessage = await generateAdminMessage({
-    topic: 'Welcome',
-    context: 'A friendly welcome message for a user who has just opened the chat application.'
+    topic: 'Selamat Datang',
+    context: 'Pesan selamat datang yang ramah untuk pengguna yang baru saja membuka aplikasi obrolan.'
   });
 
   return (
     <div className="flex flex-col h-screen bg-background">
       <header className="bg-card border-b p-4">
         <div className="container mx-auto flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-primary">Gemini Chat</h1>
+          <h1 className="text-2xl font-bold text-primary">Obrolan Gemini</h1>
           <div className="text-sm text-muted-foreground">
             Model: <span className="font-semibold text-foreground">gemini-2.0-flash</span>
           </div>
@@ -25,7 +25,7 @@ export default async function Home() {
             <Card className="h-full flex flex-col shadow-lg">
                 <Alert className="m-4">
                   <Info className="h-4 w-4" />
-                  <AlertTitle>A message from the administrator</AlertTitle>
+                  <AlertTitle>Pesan dari administrator</AlertTitle>
                   <AlertDescription>
                     {adminMessage.message}
                   </AlertDescription>

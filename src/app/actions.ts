@@ -8,6 +8,6 @@ export async function getAiResponse(prompt: string) {
     return { success: true, response };
   } catch (error) {
     console.error(error);
-    return { success: false, error: 'Failed to get response from AI.' };
+    return { success: false, error: 'Gagal mendapatkan respons dari AI.' };
   }
 }
