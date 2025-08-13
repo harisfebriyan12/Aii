@@ -10,16 +10,21 @@ import type { Message } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Bot, User, Clipboard, Check } from 'lucide-react';
+import { Bot, User, Clipboard, Check, Play, Terminal } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
-type ChatMessageProps = {
-  message: Message;
+type CodeBlockProps = {
+  node: any;
+  inline: boolean;
+  className: string;
+  children: React.ReactNode;
 };
 
-const CodeBlock = ({ node, inline, className, children, ...props }: any) => {
+const CodeBlock = ({ node, inline, className, children, ...props }: CodeBlockProps) => {
     const { toast } = useToast();
     const [isCopied, setIsCopied] = useState(false);
+    const [runResult, setRunResult] = useState<{ type: 'output' | 'error'; content: string } | null>(null);
+    const [isRunning, setIsRunning] = useState(false);
     const match = /language-(\w+)/.exec(className || '');
     const codeString = String(children).replace(/\n$/, '');
 
@@ -33,14 +38,41 @@ const CodeBlock = ({ node, inline, className, children, ...props }: any) => {
             setTimeout(() => setIsCopied(false), 2000);
         });
     };
+
+    const handleRun = () => {
+      if (match && (match[1] === 'javascript' || match[1] === 'js' || match[1] === 'jsx')) {
+        setIsRunning(true);
+        setRunResult(null);
+        try {
+          // Using a function constructor for safer evaluation
+          const result = new Function(codeString)();
+          setRunResult({ type: 'output', content: result !== undefined ? String(result) : 'Eksekusi kode berhasil tanpa output.' });
+        } catch (error: any) {
+          setRunResult({ type: 'error', content: error.message });
+        } finally {
+          setIsRunning(false);
+        }
+      } else {
+        toast({
+            variant: 'destructive',
+            title: 'Tidak didukung',
+            description: 'Saat ini hanya kode JavaScript yang dapat dijalankan.',
+        });
+      }
+    };
     
     return !inline && match ? (
       <div className="relative my-2 bg-[#2d2d2d] rounded-md overflow-hidden">
         <div className="flex items-center justify-between px-4 py-1.5 bg-gray-800 text-gray-300 text-xs">
           <span className="font-sans">{match[1]}</span>
-          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={handleCopy}>
-            {isCopied ? <Check className="h-4 w-4 text-green-500" /> : <Clipboard className="h-4 w-4" />}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={handleRun} disabled={isRunning}>
+              <Play className="h-4 w-4" />
+            </Button>
+            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={handleCopy}>
+              {isCopied ? <Check className="h-4 w-4 text-green-500" /> : <Clipboard className="h-4 w-4" />}
+            </Button>
+          </div>
         </div>
         <SyntaxHighlighter
           style={atomDark}
@@ -50,6 +82,20 @@ const CodeBlock = ({ node, inline, className, children, ...props }: any) => {
         >
           {codeString}
         </SyntaxHighlighter>
+        {runResult && (
+            <div className={cn(
+                "p-4 border-t",
+                runResult.type === 'error' ? "bg-red-900/50 border-red-500/50" : "bg-green-900/50 border-green-500/50"
+            )}>
+                <div className="flex items-center gap-2 text-xs font-semibold mb-2 text-white">
+                    <Terminal className="h-4 w-4" />
+                    <p>Output</p>
+                </div>
+                <pre className="text-sm text-white whitespace-pre-wrap font-mono">
+                    {runResult.content}
+                </pre>
+            </div>
+        )}
       </div>
     ) : (
       <code className={cn("bg-muted/50 text-foreground px-1 py-0.5 rounded-sm font-code", className)} {...props}>
@@ -59,7 +105,7 @@ const CodeBlock = ({ node, inline, className, children, ...props }: any) => {
 };
 
 
-export function ChatMessage({ message }: ChatMessageProps) {
+export function ChatMessage({ message }: { message: Message }) {
   const isUser = message.role === 'user';
   const isAssistant = message.role === 'assistant';
   const [displayedContent, setDisplayedContent] = useState('');
@@ -109,7 +155,7 @@ export function ChatMessage({ message }: ChatMessageProps) {
           remarkPlugins={[remarkGfm]}
           rehypePlugins={[rehypeRaw]}
           components={{
-            code: CodeBlock,
+            code: (props) => <CodeBlock {...props} />,
           }}
         >
           {displayedContent}
