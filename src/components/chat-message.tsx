@@ -109,10 +109,12 @@ export function ChatMessage({ message }: { message: Message }) {
   const isUser = message.role === 'user';
   const isAssistant = message.role === 'assistant';
   const [displayedContent, setDisplayedContent] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
 
   useEffect(() => {
     if (isAssistant) {
       setDisplayedContent('');
+      setIsTyping(true);
       let index = 0;
       const intervalId = setInterval(() => {
         if (index < message.content.length) {
@@ -120,12 +122,14 @@ export function ChatMessage({ message }: { message: Message }) {
           index++;
         } else {
           clearInterval(intervalId);
+          setIsTyping(false);
         }
       }, 10); // Adjust typing speed here (milliseconds)
 
       return () => clearInterval(intervalId);
     } else {
-        setDisplayedContent(message.content)
+      setDisplayedContent(message.content)
+      setIsTyping(false);
     }
   }, [message.content, isAssistant]);
 
@@ -158,11 +162,8 @@ export function ChatMessage({ message }: { message: Message }) {
             code: (props) => <CodeBlock {...props} />,
           }}
         >
-          {displayedContent}
+          {`${displayedContent}${isTyping ? '▍' : ''}`}
         </ReactMarkdown>
-        {isAssistant && displayedContent.length < message.content.length && (
-          <span className="animate-pulse">▍</span>
-        )}
       </div>
       {isUser && (
         <Avatar className="h-8 w-8">
