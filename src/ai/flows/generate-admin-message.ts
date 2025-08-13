@@ -7,7 +7,6 @@
  * - GenerateAdminMessageInput - The input type for the generateAdminMessage function.
  * - GenerateAdminMessageOutput - The return type for the generateAdminMessage function.
  */
-import 'dotenv/config';
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 

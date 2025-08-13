@@ -7,7 +7,6 @@
  * - GenerateResponseInput - The input type for the generateResponse function, which is a string prompt.
  * - GenerateResponseOutput - The return type for the generateResponse function, which is a string response.
  */
-import 'dotenv/config';
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
