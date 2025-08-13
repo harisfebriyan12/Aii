@@ -2,14 +2,14 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { Message } from '@/lib/types';
 import { ChatMessage, ChatMessageSkeleton } from '@/components/chat-message';
 import { getAiResponse } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { SendHorizonal, Bot } from 'lucide-react';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
+import { Textarea } from '@/components/ui/textarea';
 
 export default function ChatInterface() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -17,6 +17,7 @@ export default function ChatInterface() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const textAreaRef = useRef<HTMLTextAreaElement>(null);
 
   const examplePrompts = [
     'Buatkan saya puisi tentang hujan',
@@ -34,16 +35,23 @@ export default function ChatInterface() {
     }
   }, [messages, isLoading]);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  useEffect(() => {
+    if (textAreaRef.current) {
+        textAreaRef.current.style.height = 'auto';
+        textAreaRef.current.style.height = `${textAreaRef.current.scrollHeight}px`;
+    }
+  }, [input]);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setInput(e.target.value);
   };
   
   const handleExamplePromptClick = (prompt: string) => {
     setInput(prompt);
+    textAreaRef.current?.focus();
   }
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const submitMessage = async () => {
     if (!input.trim() || isLoading) return;
 
     const userMessage: Message = {
@@ -76,6 +84,18 @@ export default function ChatInterface() {
       // remove the user message if AI fails
       setMessages((prev) => prev.slice(0, -1));
     }
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        submitMessage();
+    }
+  }
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    submitMessage();
   };
   
   const WelcomeScreen = () => (
@@ -116,13 +136,15 @@ export default function ChatInterface() {
       </ScrollArea>
       <div className="p-4 border-t bg-card">
         <form onSubmit={handleSubmit} className="flex items-center gap-2">
-          <Input
-            type="text"
+          <Textarea
+            ref={textAreaRef}
             placeholder="Ketik pesan Anda..."
             value={input}
             onChange={handleInputChange}
+            onKeyDown={handleKeyDown}
             disabled={isLoading}
-            className="flex-1"
+            className="flex-1 resize-none max-h-48"
+            rows={1}
           />
           <Button type="submit" disabled={isLoading || !input.trim()} size="icon">
             <SendHorizonal className="h-4 w-4" />

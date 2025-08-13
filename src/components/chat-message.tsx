@@ -44,8 +44,8 @@ const CodeBlock = ({ node, inline, className, children, ...props }: CodeBlockPro
         setIsRunning(true);
         setRunResult(null);
         try {
-          // Using a function constructor for safer evaluation
-          const result = new Function(codeString)();
+          // Using a function constructor for safer evaluation in a controlled scope
+          const result = new Function(`return (()=>{${codeString}})()`)();
           setRunResult({ type: 'output', content: result !== undefined ? String(result) : 'Eksekusi kode berhasil tanpa output.' });
         } catch (error: any) {
           setRunResult({ type: 'error', content: error.message });
