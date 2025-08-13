@@ -2,9 +2,8 @@
 
 import type { Message } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Bot, User } from 'lucide-react';
-import { Skeleton } from './ui/skeleton';
 
 type ChatMessageProps = {
   message: Message;
@@ -55,9 +54,13 @@ export function ChatMessageSkeleton() {
                     <Bot className="h-5 w-5" />
                 </AvatarFallback>
             </Avatar>
-            <div className='max-w-[70%] rounded-lg p-3 text-sm shadow-sm bg-secondary space-y-2'>
-                <Skeleton className="h-4 w-[250px]" />
-                <Skeleton className="h-4 w-[200px]" />
+            <div className='max-w-[70%] rounded-lg p-3 text-sm shadow-sm bg-secondary flex items-center space-x-2'>
+                <span className="text-muted-foreground">ICODEX sedang mengetik...</span>
+                <div className="flex items-center gap-1">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-muted-foreground [animation-delay:-0.3s]"></span>
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-muted-foreground [animation-delay:-0.15s]"></span>
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-muted-foreground"></span>
+                </div>
             </div>
         </div>
     )

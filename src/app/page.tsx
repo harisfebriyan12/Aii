@@ -1,5 +1,6 @@
 import { generateAdminMessage } from "@/ai/flows/generate-admin-message";
 import ChatInterface from "@/components/chat-interface";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent } from "@/components/ui/card";
 import { Info } from "lucide-react";
@@ -14,10 +15,8 @@ export default async function Home() {
     <div className="flex flex-col h-screen bg-background">
       <header className="bg-card border-b p-4">
         <div className="container mx-auto flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-primary">Obrolan Gemini</h1>
-          <div className="text-sm text-muted-foreground">
-            Model: <span className="font-semibold text-foreground">gemini-2.0-flash</span>
-          </div>
+          <h1 className="text-2xl font-bold text-primary">ICODEX</h1>
+          <ThemeToggle />
         </div>
       </header>
       <main className="flex-1 overflow-hidden p-4">
