@@ -1,6 +1,5 @@
 import ChatInterface from "@/components/chat-interface";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Card, CardContent } from "@/components/ui/card";
 
 export default function Home() {
   return (
@@ -11,13 +10,9 @@ export default function Home() {
           <ThemeToggle />
         </div>
       </header>
-      <main className="flex-1 overflow-hidden p-4">
+      <main className="flex-1 overflow-hidden">
         <div className="container mx-auto h-full">
-            <Card className="h-full flex flex-col shadow-lg">
-                <CardContent className="flex-1 overflow-hidden p-0 py-4">
-                    <ChatInterface />
-                </CardContent>
-            </Card>
+            <ChatInterface />
         </div>
       </main>
     </div>

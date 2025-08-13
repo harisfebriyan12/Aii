@@ -60,12 +60,28 @@ const CodeBlock = ({ node, inline, className, children, ...props }: CodeBlockPro
       }
     };
     
-    if (inline || !match) {
+    if (inline) {
         return (
             <code className={cn("bg-muted/50 text-foreground px-1 py-0.5 rounded-sm font-code", className)} {...props}>
                 {children}
             </code>
         );
+    }
+    
+    if (!match) {
+        return (
+             <div className="relative my-2 bg-[#2d2d2d] rounded-md overflow-hidden">
+                <div className="flex items-center justify-between px-4 py-1.5 bg-gray-800 text-gray-300 text-xs">
+                    <span className="font-sans">text</span>
+                    <Button variant="ghost" size="icon" className="h-6 w-6" onClick={handleCopy}>
+                        {isCopied ? <Check className="h-4 w-4 text-green-500" /> : <Clipboard className="h-4 w-4" />}
+                    </Button>
+                </div>
+                <pre className="p-4 text-sm text-white whitespace-pre-wrap font-mono">
+                    {children}
+                </pre>
+            </div>
+        )
     }
 
     return (
@@ -112,10 +128,12 @@ export function ChatMessage({ message }: { message: Message }) {
   const isUser = message.role === 'user';
   const isAssistant = message.role === 'assistant';
   const [displayedContent, setDisplayedContent] = useState('');
+  const [isTyping, setIsTyping] = useState(true);
 
   useEffect(() => {
     if (isAssistant) {
       setDisplayedContent('');
+      setIsTyping(true);
       let index = 0;
       const intervalId = setInterval(() => {
         if (index < message.content.length) {
@@ -123,12 +141,17 @@ export function ChatMessage({ message }: { message: Message }) {
           index++;
         } else {
           clearInterval(intervalId);
+          setIsTyping(false);
         }
-      }, 10); // Adjust typing speed here (milliseconds)
+      }, 10);
 
-      return () => clearInterval(intervalId);
+      return () => {
+        clearInterval(intervalId);
+        setIsTyping(false);
+      };
     } else {
-      setDisplayedContent(message.content)
+      setDisplayedContent(message.content);
+      setIsTyping(false);
     }
   }, [message.content, isAssistant]);
 
@@ -161,7 +184,7 @@ export function ChatMessage({ message }: { message: Message }) {
             code: (props) => <CodeBlock {...props} />,
           }}
         >
-          {displayedContent}
+          {`${displayedContent}${isTyping ? '▍' : ''}`}
         </ReactMarkdown>
       </div>
       {isUser && (

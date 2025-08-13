@@ -38,7 +38,12 @@ export default function ChatInterface() {
   useEffect(() => {
     if (textAreaRef.current) {
         textAreaRef.current.style.height = 'auto';
-        textAreaRef.current.style.height = `${textAreaRef.current.scrollHeight}px`;
+        const scrollHeight = textAreaRef.current.scrollHeight;
+        if (scrollHeight > 200) { // max-h-48 is roughly 192px + padding
+            textAreaRef.current.style.height = '200px';
+        } else {
+            textAreaRef.current.style.height = `${scrollHeight}px`;
+        }
     }
   }, [input]);
 
@@ -110,7 +115,7 @@ export default function ChatInterface() {
         {examplePrompts.map((prompt, index) => (
           <Card 
             key={index} 
-            className="p-4 text-left hover:bg-secondary cursor-pointer"
+            className="p-4 text-left hover:bg-secondary cursor-pointer transition-colors"
             onClick={() => handleExamplePromptClick(prompt)}
           >
             <p className="text-sm font-medium">{prompt}</p>
@@ -121,7 +126,7 @@ export default function ChatInterface() {
   );
 
   return (
-    <div className="h-full flex flex-col">
+    <div className="h-full flex flex-col bg-card shadow-lg rounded-lg">
        <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
         {messages.length === 0 && !isLoading ? (
           <WelcomeScreen />
@@ -134,8 +139,8 @@ export default function ChatInterface() {
           </div>
         )}
       </ScrollArea>
-      <div className="p-4 border-t bg-card">
-        <form onSubmit={handleSubmit} className="flex items-center gap-2">
+      <div className="p-4 border-t bg-card rounded-b-lg">
+        <form onSubmit={handleSubmit} className="flex items-end gap-2">
           <Textarea
             ref={textAreaRef}
             placeholder="Ketik pesan Anda..."
