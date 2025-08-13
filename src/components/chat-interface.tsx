@@ -24,7 +24,7 @@ export default function ChatInterface() {
         behavior: 'smooth',
       });
     }
-  }, [messages]);
+  }, [messages, isLoading]); // also trigger on isLoading
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setInput(e.target.value);
